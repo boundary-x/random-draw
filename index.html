@@ -1,640 +1,347 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>랜덤 카드 바이브코딩</title>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
-<style>
-:root {
-  --navy: #0f1f35;
-  --navy2: #1a3150;
-  --func-from: #534ab7;
-  --func-to: #8b5cf6;
-  --func-light: #eeedfe;
-  --sit-from: #0f6e56;
-  --sit-to: #1d9e75;
-  --sit-light: #e1f5ee;
-  --gold: #f59e0b;
-  --text: #f0f4f8;
-  --muted: #8fa3ba;
-  --card-back: #1e3a5f;
-}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>랜덤 카드 바이브코딩 | Boundary X</title>
+    <link rel="icon" href="https://raw.githubusercontent.com/boundary-x/ai_teachable_machine/refs/heads/main/Favicon.png"/>
+    
+    <!-- React & Babel -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Tailwind CSS & FontAwesome -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
+    <style>
+        @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css');
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap');
+        
+        :root {
+            --font-main: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+        }
+        body, #root, button, input, textarea, select { 
+            font-family: var(--font-main) !important; 
+        }
+        .code-font { 
+            font-family: 'JetBrains Mono', monospace !important; 
+        }
+        
+        /* 3D Card Flip CSS */
+        .card-perspective { perspective: 1000px; }
+        .card-inner {
+            transform-style: preserve-3d;
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card-flipped { transform: rotateY(180deg); }
+        .backface-hidden { backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
 
-body {
-  font-family: 'Noto Sans KR', sans-serif;
-  background: var(--navy);
-  color: var(--text);
-  min-height: 100vh;
-  overflow-x: hidden;
-}
-
-/* BG DOTS */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  background-image: radial-gradient(circle, #ffffff08 1px, transparent 1px);
-  background-size: 28px 28px;
-  pointer-events: none;
-  z-index: 0;
-}
-
-/* HEADER */
-header {
-  position: relative;
-  z-index: 1;
-  text-align: center;
-  padding: 36px 20px 20px;
-}
-.badge {
-  display: inline-block;
-  background: #ffffff12;
-  border: 1px solid #ffffff20;
-  color: var(--muted);
-  font-family: 'Space Mono', monospace;
-  font-size: 11px;
-  padding: 4px 14px;
-  border-radius: 20px;
-  margin-bottom: 14px;
-  letter-spacing: 0.08em;
-}
-header h1 {
-  font-size: 28px;
-  font-weight: 900;
-  line-height: 1.25;
-  margin-bottom: 8px;
-}
-header h1 span { color: var(--gold); }
-header p {
-  font-size: 14px;
-  color: var(--muted);
-  line-height: 1.6;
-}
-
-/* MAIN */
-main {
-  position: relative;
-  z-index: 1;
-  max-width: 860px;
-  margin: 0 auto;
-  padding: 20px 20px 60px;
-}
-
-/* DRAW AREA */
-.draw-area {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  gap: 16px;
-  align-items: center;
-  margin-bottom: 28px;
-}
-
-.deck-section { display: flex; flex-direction: column; align-items: center; gap: 14px; }
-
-.deck-label {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  padding: 5px 16px;
-  border-radius: 20px;
-  display: inline-block;
-}
-.deck-label.func { background: #534ab720; color: #afa9ec; border: 1px solid #534ab740; }
-.deck-label.sit  { background: #0f6e5620; color: #5dcaa5; border: 1px solid #0f6e5640; }
-
-/* CARD FLIP */
-.card-wrap {
-  perspective: 900px;
-  width: 200px;
-  height: 270px;
-  cursor: pointer;
-}
-.card-inner {
-  width: 100%;
-  height: 100%;
-  position: relative;
-  transform-style: preserve-3d;
-  transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
-  border-radius: 16px;
-}
-.card-inner.flipped { transform: rotateY(180deg); }
-
-.card-face {
-  position: absolute;
-  inset: 0;
-  border-radius: 16px;
-  backface-visibility: hidden;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 20px 16px;
-  text-align: center;
-  overflow: hidden;
-}
-
-/* BACK */
-.card-back {
-  background: var(--card-back);
-  border: 1px solid #ffffff15;
-}
-.card-back-pattern {
-  position: absolute;
-  inset: 0;
-  background-image: repeating-linear-gradient(
-    45deg,
-    transparent, transparent 10px,
-    #ffffff04 10px, #ffffff04 11px
-  );
-  border-radius: 16px;
-}
-.card-back-logo {
-  position: relative;
-  font-family: 'Space Mono', monospace;
-  font-size: 13px;
-  font-weight: 700;
-  color: #3a5a7a;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-}
-.card-back-icon {
-  width: 52px;
-  height: 52px;
-  border-radius: 14px;
-  border: 2px solid #2a4a6a;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 24px;
-}
-.card-back.func .card-back-icon { border-color: #534ab740; color: #534ab7; }
-.card-back.sit  .card-back-icon { border-color: #0f6e5640; color: #0f6e56; }
-
-/* FRONT */
-.card-front { transform: rotateY(180deg); }
-.card-front.func {
-  background: linear-gradient(145deg, #534ab7, #7c3aed);
-  border: 1px solid #7c3aed80;
-  box-shadow: 0 0 40px #534ab740;
-}
-.card-front.sit {
-  background: linear-gradient(145deg, #0f6e56, #1d9e75);
-  border: 1px solid #1d9e7580;
-  box-shadow: 0 0 40px #0f6e5640;
-}
-.card-emoji {
-  font-size: 52px;
-  margin-bottom: 12px;
-  line-height: 1;
-  filter: drop-shadow(0 4px 12px rgba(0,0,0,0.3));
-  animation: emojiPop 0.4s ease 0.3s both;
-}
-@keyframes emojiPop {
-  from { transform: scale(0.5); opacity: 0; }
-  to   { transform: scale(1);   opacity: 1; }
-}
-.card-type {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  opacity: 0.7;
-  margin-bottom: 6px;
-}
-.card-name {
-  font-size: 18px;
-  font-weight: 900;
-  line-height: 1.3;
-}
-.card-desc {
-  font-size: 11.5px;
-  opacity: 0.75;
-  margin-top: 8px;
-  line-height: 1.5;
-}
-
-/* SHINE on front cards */
-.card-face::after {
-  content: '';
-  position: absolute;
-  top: -40%;
-  left: -40%;
-  width: 60%;
-  height: 80%;
-  background: linear-gradient(135deg, rgba(255,255,255,0.12), transparent);
-  border-radius: 50%;
-  pointer-events: none;
-}
-
-/* DRAW BUTTON */
-.draw-btn {
-  width: 100%;
-  padding: 12px;
-  border-radius: 10px;
-  font-family: 'Noto Sans KR', sans-serif;
-  font-size: 13px;
-  font-weight: 700;
-  border: none;
-  cursor: pointer;
-  transition: all 0.15s;
-  letter-spacing: 0.02em;
-}
-.draw-btn.func {
-  background: #534ab7;
-  color: #fff;
-}
-.draw-btn.func:hover { background: #6b5de0; transform: translateY(-1px); }
-.draw-btn.sit {
-  background: #0f6e56;
-  color: #fff;
-}
-.draw-btn.sit:hover { background: #1a9e78; transform: translateY(-1px); }
-.draw-btn:active { transform: scale(0.97); }
-.draw-btn:disabled { opacity: 0.4; cursor: default; transform: none; }
-
-/* VS DIVIDER */
-.vs-divider {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-}
-.vs-text {
-  font-family: 'Space Mono', monospace;
-  font-size: 13px;
-  font-weight: 700;
-  color: #3a5a7a;
-}
-.plus-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: 1px solid #2a4a6a;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 18px;
-  color: #4a7090;
-}
-
-/* BIG DRAW BUTTON */
-.big-draw-wrap {
-  text-align: center;
-  margin-bottom: 28px;
-}
-.big-draw-btn {
-  background: linear-gradient(135deg, #534ab7, #1d9e75);
-  color: #fff;
-  border: none;
-  border-radius: 50px;
-  font-family: 'Noto Sans KR', sans-serif;
-  font-size: 16px;
-  font-weight: 900;
-  padding: 16px 48px;
-  cursor: pointer;
-  transition: all 0.2s;
-  letter-spacing: 0.04em;
-  position: relative;
-  overflow: hidden;
-}
-.big-draw-btn::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(135deg, #6b5de0, #1d9e75);
-  opacity: 0;
-  transition: opacity 0.2s;
-}
-.big-draw-btn:hover::before { opacity: 1; }
-.big-draw-btn span { position: relative; }
-.big-draw-btn:active { transform: scale(0.96); }
-
-/* RESULT BOX */
-.result-box {
-  background: #ffffff08;
-  border: 1px solid #ffffff15;
-  border-radius: 16px;
-  padding: 24px 28px;
-  margin-bottom: 24px;
-  display: none;
-  animation: fadeUp 0.35s ease;
-}
-.result-box.visible { display: block; }
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(16px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-.result-title {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--muted);
-  margin-bottom: 14px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.result-title::before, .result-title::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: #ffffff15;
-}
-
-.result-combo {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 18px;
-  flex-wrap: wrap;
-}
-
-.result-pill {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 16px;
-  border-radius: 30px;
-  font-size: 15px;
-  font-weight: 700;
-}
-.result-pill.func { background: #534ab720; border: 1px solid #534ab750; color: #afa9ec; }
-.result-pill.sit  { background: #0f6e5620; border: 1px solid #0f6e5650; color: #5dcaa5; }
-.result-pill .pill-emoji { font-size: 20px; }
-.result-plus { font-size: 20px; color: #3a5a7a; }
-
-.prompt-suggest {
-  background: #0a1929;
-  border: 1px solid #1e3a5f;
-  border-radius: 12px;
-  padding: 14px 18px;
-}
-.prompt-suggest-label {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--gold);
-  margin-bottom: 8px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.prompt-text {
-  font-family: 'Space Mono', monospace;
-  font-size: 12.5px;
-  color: #9ab3cc;
-  line-height: 1.7;
-  white-space: pre-wrap;
-}
-.prompt-text strong { color: #e8f0f8; }
-
-/* CARD PILES visual */
-.pile-hint {
-  font-size: 11px;
-  color: #3a5a7a;
-  text-align: center;
-}
-
-/* FOOTER */
-footer {
-  position: relative;
-  z-index: 1;
-  text-align: center;
-  padding: 20px;
-  font-size: 11.5px;
-  color: #2a4a6a;
-}
-
-/* RESPONSIVE */
-@media (max-width: 580px) {
-  .draw-area { grid-template-columns: 1fr 1fr; grid-template-rows: auto auto; }
-  .vs-divider { grid-column: 1 / -1; flex-direction: row; order: -1; }
-  header h1 { font-size: 22px; }
-  .card-wrap { width: 150px; height: 210px; }
-  .card-emoji { font-size: 38px; }
-  .card-name { font-size: 15px; }
-}
-</style>
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        
+        .bx-pill-btn {
+            transition: all 0.2s;
+            border-radius: 50px; 
+            font-weight: 600;
+        }
+        .bx-btn-black {
+            background-color: #000;
+            color: #fff;
+        }
+        .bx-btn-black:hover {
+            background-color: #222;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        .bx-btn-outline {
+            background-color: #fff;
+            color: #111;
+            border: 1px solid #D1D5DB;
+        }
+        .bx-btn-outline:hover {
+            background-color: #F8F9FA;
+            border-color: #000;
+        }
+    </style>
 </head>
-<body>
+<body class="bg-[#F8F9FA] text-[#111] overflow-x-hidden min-h-screen flex flex-col">
+    <div id="root" class="flex flex-col min-h-screen justify-between"></div>
 
-<header>
-  <div class="badge">7차시 · VIBE RAMP</div>
-  <h1>랜덤 카드<br><span>바이브코딩</span> 프로젝트</h1>
-  <p>카드를 뽑아 조합을 확인하고, AI와 함께 나만의 바이브램프를 만들어보자!</p>
-</header>
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
 
-<main>
+        // 터치센서, 스피커, 모델학습, 음성인식 추가 반영
+        const FUNC_CARDS = [
+            { name: '네오픽셀 LED', emoji: '🌈', desc: '화려한 빛과 색상을 자유롭게 표현하는 출력 소자', kw: '네오픽셀 LED 연출' },
+            { name: 'OLED 디스플레이', emoji: '📺', desc: '글자나 숫자, 데이터를 화면에 명확하게 보여주는 출력 소자', kw: 'OLED 화면 텍스트 출력' },
+            { name: '스피커 (멜로디)', emoji: '🔊', desc: '효과음, 경고음이나 신나는 음악 멜로디를 재생하는 출력 소자', kw: '내장 스피커 부저 음악 재생' },
+            { name: '터치 센서', emoji: '👆', desc: '사람의 손가락이나 전도성 물체의 접촉을 감지하는 입력 소자', kw: '로고 터치 센서 입력' },
+            { name: '소리 입력 (마이크)', emoji: '🎵', desc: '주변 소음의 크기나 소리 발생 여부를 감지하는 마이크 입력 소자', kw: '마이크 센서 소리 측정' },
+            { name: '음성 인식', emoji: '🗣️', desc: '특정 말소리나 음성 명령어를 구별해 반응하는 지능형 기능', kw: 'AI 음성 인식 기능 명령어' },
+            { name: '모델 학습 (AI)', emoji: '🧠', desc: '티처블머신 등으로 사물, 포즈, 데이터를 학습시켜 인식하는 기능', kw: 'AI 모델 학습 인공지능 연동' },
+            { name: '가속도(모션) 센서', emoji: '📡', desc: '마이크로비트의 흔들림, 기울임, 움직임을 감지하는 입력 소자', kw: '가속도 센서 모션 인식' },
+            { name: '빛 센서', emoji: '🔆', desc: '주변 환경의 밝고 어두운 정도를 측정하는 입력 소자', kw: '빛 센서 조도 측정' },
+            { name: '버튼 입력 (A / B)', emoji: '🔘', desc: '사용자가 딸깍 눌러서 신호를 주는 가장 직관적인 입력 소자', kw: 'A/B 물리 버튼 입력' },
+            { name: '온도 센서', emoji: '🌡️', desc: '주변의 현재 열기나 온도를 측정하는 입력 소자', kw: '내장 온도 센서 값 측정' },
+            { name: '라디오 통신', emoji: '📻', desc: '다른 마이크로비트 장치들과 무선 신호를 송수신하는 통신 기능', kw: '라디오 무선 패킷 통신' },
+        ];
 
-  <!-- DRAW AREA -->
-  <div class="draw-area">
+        const SIT_CARDS = [
+            { name: '공부방', emoji: '📚', desc: '집중이 필요한 조용한 공간', kw: '집중 공부' },
+            { name: '지하철', emoji: '🚇', desc: '사람이 많고 복잡한 이동 공간', kw: '지하철 탑승' },
+            { name: '운동장', emoji: '⚽', desc: '활발하게 움직이는 야외 공간', kw: '운동·체육' },
+            { name: '침실', emoji: '🛌', desc: '잠자리에 드는 조용한 공간', kw: '취침' },
+            { name: '카페', emoji: '☕', desc: '음악이 흐르는 편안한 공간', kw: '카페·휴식' },
+            { name: '도서관', emoji: '📖', desc: '조용히 책을 읽는 공간', kw: '독서' },
+            { name: '주방', emoji: '🍳', desc: '요리하며 바쁘게 움직이는 공간', kw: '요리' },
+            { name: '파티', emoji: '🎉', desc: '신나고 활기찬 축제 분위기', kw: '파티·축제' },
+            { name: '병원', emoji: '🏥', desc: '안정이 필요한 조용한 공간', kw: '병원·안정' },
+            { name: '야외 캠핑', emoji: '⛺', desc: '자연 속 감성적인 공간', kw: '캠핑·자연' },
+        ];
 
-    <!-- 기능 카드 -->
-    <div class="deck-section">
-      <span class="deck-label func">기능 카드</span>
-      <div class="card-wrap" id="func-wrap" onclick="drawFunc()">
-        <div class="card-inner" id="func-inner">
-          <div class="card-face card-back func">
-            <div class="card-back-pattern"></div>
-            <div class="card-back-logo">
-              <div class="card-back-icon">⚡</div>
-              기능 카드
-            </div>
-          </div>
-          <div class="card-face card-front func" id="func-front">
-            <div class="card-emoji" id="func-emoji">✨</div>
-            <div class="card-type">기능 카드</div>
-            <div class="card-name" id="func-name">—</div>
-            <div class="card-desc" id="func-desc"></div>
-          </div>
-        </div>
-      </div>
-      <button class="draw-btn func" id="func-btn" onclick="drawFunc()">기능 뽑기</button>
-      <div class="pile-hint" id="func-hint">클릭해서 카드를 뽑으세요</div>
-    </div>
+        const App = () => {
+            const [funcCard, setFuncCard] = useState(null);
+            const [sitCard, setSitCard] = useState(null);
+            const [isFuncFlipped, setIsFuncFlipped] = useState(false);
+            const [isSitFlipped, setIsSitFlipped] = useState(false);
+            const [showResult, setShowResult] = useState(false);
+            const [copySuccess, setCopySuccess] = useState(false);
 
-    <!-- VS -->
-    <div class="vs-divider">
-      <div class="vs-text">+</div>
-    </div>
+            const resultRef = useRef(null);
 
-    <!-- 상황 카드 -->
-    <div class="deck-section">
-      <span class="deck-label sit">상황 카드</span>
-      <div class="card-wrap" id="sit-wrap" onclick="drawSit()">
-        <div class="card-inner" id="sit-inner">
-          <div class="card-face card-back sit">
-            <div class="card-back-pattern"></div>
-            <div class="card-back-logo">
-              <div class="card-back-icon">🌍</div>
-              상황 카드
-            </div>
-          </div>
-          <div class="card-face card-front sit" id="sit-front">
-            <div class="card-emoji" id="sit-emoji">🏠</div>
-            <div class="card-type">상황 카드</div>
-            <div class="card-name" id="sit-name">—</div>
-            <div class="card-desc" id="sit-desc"></div>
-          </div>
-        </div>
-      </div>
-      <button class="draw-btn sit" id="sit-btn" onclick="drawSit()">상황 뽑기</button>
-      <div class="pile-hint" id="sit-hint">클릭해서 카드를 뽑으세요</div>
-    </div>
-  </div>
+            const pickRandom = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
-  <!-- BIG BUTTON -->
-  <div class="big-draw-wrap">
-    <button class="big-draw-btn" onclick="drawAll()">
-      <span>🎲 한번에 뽑기!</span>
-    </button>
-  </div>
+            const drawFunc = () => {
+                setIsFuncFlipped(false);
+                const picked = pickRandom(FUNC_CARDS);
+                setTimeout(() => {
+                    setFuncCard(picked);
+                    setIsFuncFlipped(true);
+                }, 150);
+            };
 
-  <!-- RESULT -->
-  <div class="result-box" id="result-box">
-    <div class="result-title">이번 미션 조합</div>
-    <div class="result-combo">
-      <div class="result-pill func">
-        <span class="pill-emoji" id="res-func-emoji"></span>
-        <span id="res-func-name"></span>
-      </div>
-      <div class="result-plus">+</div>
-      <div class="result-pill sit">
-        <span class="pill-emoji" id="res-sit-emoji"></span>
-        <span id="res-sit-name"></span>
-      </div>
-    </div>
-    <div class="prompt-suggest">
-      <div class="prompt-suggest-label">💡 바이브코딩 프롬프트 힌트</div>
-      <div class="prompt-text" id="prompt-hint"></div>
-    </div>
-  </div>
+            const drawSit = () => {
+                setIsSitFlipped(false);
+                const picked = pickRandom(SIT_CARDS);
+                setTimeout(() => {
+                    setSitCard(picked);
+                    setIsSitFlipped(true);
+                }, 150);
+            };
 
-</main>
+            const drawAll = () => {
+                setIsFuncFlipped(false);
+                setIsSitFlipped(false);
+                setShowResult(false);
 
-<footer>바이브램프 바이브코딩 프로젝트 · 7차시</footer>
+                const pickedFunc = pickRandom(FUNC_CARDS);
+                const pickedSit = pickRandom(SIT_CARDS);
 
-<script>
-const FUNC_CARDS = [
-  { name: '밝기 변화',   emoji: '🔆', desc: '빛의 세기를 서서히 바꾸는 기능',     kw: '밝기' },
-  { name: '색상 전환',   emoji: '🌈', desc: '여러 색상을 자동으로 바꾸는 기능',    kw: '색상' },
-  { name: '센서 반응',   emoji: '📡', desc: '버튼·흔들기 등 입력에 반응하는 기능',  kw: '센서' },
-  { name: '깜빡임 효과', emoji: '✨', desc: '빛이 반짝이거나 점멸하는 기능',       kw: '깜빡임' },
-  { name: '흐르는 빛',   emoji: '💫', desc: 'LED를 순서대로 흘러가는 기능',        kw: '흐르는 빛' },
-  { name: '음성 반응',   emoji: '🎵', desc: '말하거나 소리가 날 때 바뀌는 기능',   kw: '음성 인식' },
-  { name: '온도 변화',   emoji: '🌡️', desc: '따뜻함·차가움을 색으로 표현하는 기능', kw: '온도' },
-  { name: '무지개 패턴', emoji: '🦋', desc: '무지개 색이 순환하는 기능',           kw: '무지개 패턴' },
-  { name: '포즈 반응',   emoji: '🙆', desc: '자세·동작을 감지해 바뀌는 기능',      kw: '포즈 인식' },
-  { name: '심장 박동',   emoji: '💓', desc: '맥박처럼 두근두근 깜빡이는 기능',     kw: '심장 박동 패턴' },
-];
+                setTimeout(() => {
+                    setFuncCard(pickedFunc);
+                    setIsFuncFlipped(true);
+                }, 100);
 
-const SIT_CARDS = [
-  { name: '공부방',  emoji: '📚', desc: '집중이 필요한 조용한 공간',    kw: '집중 공부' },
-  { name: '지하철',  emoji: '🚇', desc: '사람이 많고 복잡한 이동 공간', kw: '지하철 탑승' },
-  { name: '운동장',  emoji: '⚽', desc: '활발하게 움직이는 야외 공간',   kw: '운동·체육' },
-  { name: '침실',    emoji: '🛌', desc: '잠자리에 드는 조용한 공간',    kw: '취침' },
-  { name: '카페',    emoji: '☕', desc: '음악이 흐르는 편안한 공간',    kw: '카페·휴식' },
-  { name: '도서관',  emoji: '📖', desc: '조용히 책을 읽는 공간',        kw: '독서' },
-  { name: '주방',    emoji: '🍳', desc: '요리하며 바쁘게 움직이는 공간', kw: '요리' },
-  { name: '파티',    emoji: '🎉', desc: '신나고 활기찬 축제 분위기',    kw: '파티·축제' },
-  { name: '병원',    emoji: '🏥', desc: '안정이 필요한 조용한 공간',    kw: '병원·안정' },
-  { name: '야외 캠핑', emoji: '⛺', desc: '자연 속 감성적인 공간',     kw: '캠핑·자연' },
-];
+                setTimeout(() => {
+                    setSitCard(pickedSit);
+                    setIsSitFlipped(true);
+                }, 300);
+            };
 
-let drawnFunc = null;
-let drawnSit  = null;
+            useEffect(() => {
+                if (isFuncFlipped && isSitFlipped && funcCard && sitCard) {
+                    const timer = setTimeout(() => {
+                        setShowResult(true);
+                        setTimeout(() => {
+                            resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                        }, 100);
+                    }, 400);
+                    return () => clearTimeout(timer);
+                }
+            }, [isFuncFlipped, isSitFlipped, funcCard, sitCard]);
 
-function pickRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+            const makePrompt = () => {
+                if (!funcCard || !sitCard) return '';
+                return `${sitCard.name} 환경에서 발생하는 실제 문제를 창의적으로 해결하는 스마트 바이브램프 시스템을 기획하고 프로토타이핑하려고 해.\n\n조건:\n1. 마이크로비트 시스템의 [${funcCard.name}] 기술 요소(소자/인공지능 기능)를 메인 핵심 알고리즘으로 사용하여 구현해줘.\n2. [${sitCard.kw}] 상황에 처한 사용자가 겪는 한계점을 직관적이고 실용적으로 극복할 수 있도록 연출 규칙을 설정해줘.\n3. MakeCode JavaScript/TypeScript 소스코드로 베이스라인 구조를 구성하고, 코드에 쓰인 핵심 블록 연동 흐름을 초보자 눈높이에서 단계별 힌트로 명확히 알려줘.`;
+            };
 
-function drawFunc() {
-  drawnFunc = pickRandom(FUNC_CARDS);
-  flipCard('func', drawnFunc);
-  checkResult();
-}
+            const handleCopy = () => {
+                navigator.clipboard.writeText(makePrompt()).then(() => {
+                    setCopySuccess(true);
+                    setTimeout(() => setCopySuccess(false), 2000);
+                });
+            };
 
-function drawSit() {
-  drawnSit = pickRandom(SIT_CARDS);
-  flipCard('sit', drawnSit);
-  checkResult();
-}
+            return (
+                <div className="flex flex-col min-h-screen bg-[#F8F9FA]">
+                    {/* HEADER */}
+                    <header className="flex justify-between items-center bg-black border-b border-[#333] px-6 py-3.5 shrink-0 z-50 shadow-md">
+                        <div className="flex items-center gap-3">
+                            <a href="https://boundaryx.io" target="_blank" rel="noreferrer" className="flex items-center transition-opacity hover:opacity-80">
+                                <img src="https://raw.githubusercontent.com/boundary-x/ai_voice_recognition/refs/heads/main/boundaryx_logo.png" alt="Boundary X Logo" className="h-6 w-auto" />
+                            </a>
+                            <div className="h-4 w-px bg-[#444] mx-1"></div>
+                            <span className="text-white text-md font-bold tracking-tight">AXperience 플레이그라운드</span>
+                            <span className="bg-[#222] border border-[#444] text-[#AAA] text-[10px] font-mono px-2 py-0.5 rounded-full ml-2">7차시 · VIBE RAMP</span>
+                        </div>
+                    </header>
 
-function drawAll() {
-  drawnFunc = pickRandom(FUNC_CARDS);
-  drawnSit  = pickRandom(SIT_CARDS);
+                    {/* MAIN CONTENTS */}
+                    <main className="flex-1 max-w-4xl w-full mx-auto p-6 md:p-10 flex flex-col items-center justify-center">
+                        
+                        {/* 활동 단계 바 */}
+                        <div className="w-full max-w-3xl bg-white border border-[#E5E7EB] rounded-2xl p-5 mb-8 shadow-sm">
+                            <div className="flex items-center gap-2 font-bold text-sm mb-3">
+                                <i className="fa-solid fa-route text-[#EA4335]"></i>
+                                <span>바이브코딩 미션 활동 단계</span>
+                            </div>
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-[#555] leading-relaxed">
+                                <div className="bg-[#F8F9FA] p-3 rounded-xl border border-[#EEF0F2]">
+                                    <strong className="text-black block mb-1">1단계. 카드 뽑기</strong>
+                                    아래 버튼을 주도적으로 활용하여 피지컬 하드웨어 <span className="font-semibold text-black">소자/기능</span>과 적용할 <span className="font-semibold text-black">상황</span> 카드를 랜덤 매칭합니다.
+                                </div>
+                                <div className="bg-[#F8F9FA] p-3 rounded-xl border border-[#EEF0F2]">
+                                    <strong className="text-black block mb-1">2단계. 팀 프로젝트 설계</strong>
+                                    하단에 실시간으로 생성되는 <span className="font-semibold text-black">핵심 설계 규칙</span> 틀을 확인한 뒤, 팀원들과 해결하고자 하는 공통의 아이디어를 브레인스토밍합니다.
+                                </div>
+                                <div className="bg-[#F8F9FA] p-3 rounded-xl border border-[#EEF0F2]">
+                                    <strong className="text-black block mb-1">3단계. AI 스튜디오 구현</strong>
+                                    완성된 융합 프롬프트 가이드를 클립보드에 복사해 스튜디오 AI 모델에게 전달하여 소프트웨어 베이스 프로토타입을 빌드합니다.
+                                </div>
+                            </div>
+                        </div>
 
-  // Slight delay between flips for drama
-  const funcInner = document.getElementById('func-inner');
-  const sitInner  = document.getElementById('sit-inner');
+                        <div className="text-center mb-8">
+                            <h1 className="text-2xl font-black tracking-tight mb-2">랜덤 카드 <span className="text-[#EA4335]">바이브코딩</span></h1>
+                            <p className="text-xs text-[#666] max-w-md mx-auto">
+                                센서와 하드웨어 기능, 그리고 AI 소프트웨어 모듈이 특정 환경과 융합될 때 펼쳐지는 유니크한 가치를 탐색해 보세요.
+                            </p>
+                        </div>
 
-  funcInner.classList.remove('flipped');
-  sitInner.classList.remove('flipped');
+                        {/* DRAW AREA */}
+                        <div className="flex flex-col md:flex-row items-center justify-center gap-6 md:gap-10 w-full mb-8">
+                            
+                            {/* 기능 카드 */}
+                            <div className="flex flex-col items-center gap-3">
+                                <span className="text-[11px] font-bold text-[#666] bg-white border border-[#E5E7EB] px-2.5 py-0.5 rounded-full shadow-sm">⚡ 마이크로비트 소자/기능</span>
+                                <div className="card-perspective w-[180px] h-[240px] cursor-pointer" onClick={drawFunc}>
+                                    <div className={`card-inner w-full h-full relative rounded-2xl shadow-md border border-[#E5E7EB] ${isFuncFlipped ? 'card-flipped' : ''}`}>
+                                        <div className="backface-hidden absolute inset-0 bg-black rounded-2xl flex flex-col items-center justify-center p-4 text-center text-white border border-[#333]">
+                                            <div className="w-10 h-10 rounded-xl bg-[#222] border border-[#444] flex items-center justify-center text-lg mb-2 text-[#EA4335]"><i className="fa-solid fa-microchip"></i></div>
+                                            <div className="text-[10px] font-bold tracking-wider opacity-60 font-mono">FUNCTION</div>
+                                        </div>
+                                        <div className="backface-hidden absolute inset-0 bg-white rounded-2xl flex flex-col items-center justify-between p-4 text-center rotate-y-180">
+                                            <div className="text-4xl my-auto">{funcCard?.emoji || '✨'}</div>
+                                            <div>
+                                                <div className="text-xs font-black text-black mb-1">{funcCard?.name || '—'}</div>
+                                                <div className="text-[10px] text-[#666] leading-tight">{funcCard?.desc || ''}</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button onClick={drawFunc} className="px-4 py-1.5 bg-white border border-gray-300 rounded-full text-[11px] font-bold hover:border-black w-[130px] transition-colors">기능 뽑기</button>
+                            </div>
 
-  setTimeout(() => {
-    setCardContent('func', drawnFunc);
-    funcInner.classList.add('flipped');
-  }, 80);
+                            {/* + ICON */}
+                            <div className="text-[#AAA] text-md font-bold bg-white border border-[#E5E7EB] w-8 h-8 rounded-full flex items-center justify-center shadow-sm">
+                                <i className="fa-solid fa-plus text-xs"></i>
+                            </div>
 
-  setTimeout(() => {
-    setCardContent('sit', drawnSit);
-    sitInner.classList.add('flipped');
-  }, 280);
+                            {/* 상황 카드 */}
+                            <div className="flex flex-col items-center gap-3">
+                                <span className="text-[11px] font-bold text-[#666] bg-white border border-[#E5E7EB] px-2.5 py-0.5 rounded-full shadow-sm">🌍 적용 공간/상황</span>
+                                <div className="card-perspective w-[180px] h-[240px] cursor-pointer" onClick={drawSit}>
+                                    <div className={`card-inner w-full h-full relative rounded-2xl shadow-md border border-[#E5E7EB] ${isSitFlipped ? 'card-flipped' : ''}`}>
+                                        <div className="backface-hidden absolute inset-0 bg-black rounded-2xl flex flex-col items-center justify-center p-4 text-center text-white border border-[#333]">
+                                            <div className="w-10 h-10 rounded-xl bg-[#222] border border-[#444] flex items-center justify-center text-lg mb-2 text-[#4285F4]"><i className="fa-solid fa-earth-americas"></i></div>
+                                            <div className="text-[10px] font-bold tracking-wider opacity-60 font-mono">CONTEXT</div>
+                                        </div>
+                                        <div className="backface-hidden absolute inset-0 bg-white rounded-2xl flex flex-col items-center justify-between p-4 text-center rotate-y-180">
+                                            <div className="text-4xl my-auto">{sitCard?.emoji || '🏠'}</div>
+                                            <div>
+                                                <div className="text-xs font-black text-black mb-1">{sitCard?.name || '—'}</div>
+                                                <div className="text-[10px] text-[#666] leading-tight">{sitCard?.desc || ''}</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button onClick={drawSit} className="px-4 py-1.5 bg-white border border-gray-300 rounded-full text-[11px] font-bold hover:border-black w-[130px] transition-colors">상황 뽑기</button>
+                            </div>
 
-  setTimeout(() => checkResult(), 700);
-}
+                        </div>
 
-function flipCard(type, card) {
-  const inner = document.getElementById(type + '-inner');
-  inner.classList.remove('flipped');
-  setCardContent(type, card);
-  setTimeout(() => inner.classList.add('flipped'), 60);
-}
+                        {/* CONTROL BUTTON */}
+                        <div className="mb-8">
+                            <button onClick={drawAll} className="px-6 py-2.5 bx-pill-btn bx-btn-black text-xs flex items-center gap-2 tracking-wide shadow-md">
+                                <i className="fa-solid fa-dice text-sm"></i>
+                                <span>매칭 카드 일괄 뽑기</span>
+                            </button>
+                        </div>
 
-function setCardContent(type, card) {
-  document.getElementById(type + '-emoji').textContent = card.emoji;
-  document.getElementById(type + '-name').textContent  = card.name;
-  document.getElementById(type + '-desc').textContent  = card.desc;
-}
+                        {/* RESULT & DESIGN RULE */}
+                        {showResult && (
+                            <div ref={resultRef} className="w-full bg-white border border-[#D1D5DB] rounded-2xl shadow-xl overflow-hidden animate-fade-in max-w-2xl">
+                                
+                                <div className="p-4 bg-black border-b border-[#333] flex justify-between items-center text-white">
+                                    <div className="flex items-center gap-2 text-xs font-bold tracking-tight">
+                                        <div className="w-2 h-2 rounded-full bg-[#EA4335] animate-pulse"></div>
+                                        <span>조립된 미션 확인</span>
+                                    </div>
+                                    <button 
+                                        onClick={handleCopy} 
+                                        className="flex items-center gap-1.5 bg-[#222] border border-[#444] px-2.5 py-1 rounded-lg text-[10px] hover:bg-white hover:text-black transition-colors"
+                                    >
+                                        {copySuccess ? <i className="fa-solid fa-check text-green-400"></i> : <i className="fa-regular fa-copy"></i>}
+                                        <span>{copySuccess ? '프롬프트 복사 완료' : 'AI 프롬프트 복사'}</span>
+                                    </button>
+                                </div>
 
-function checkResult() {
-  if (!drawnFunc || !drawnSit) return;
+                                {/* 프로젝트 핵심 설계 규칙 도출 */}
+                                <div className="p-5 bg-gradient-to-b from-[#F8F9FA] to-white border-b border-[#E5E7EB]">
+                                    <div className="text-xs font-bold text-black mb-3 flex items-center gap-1.5">
+                                        <i className="fa-solid fa-pen-clip text-[#4285F4]"></i>
+                                        <span>우리 팀 프로젝트 핵심 설계 규칙 (Design Rule)</span>
+                                    </div>
+                                    
+                                    <div className="bg-white border-2 border-dashed border-[#D1D5DB] p-4 rounded-xl text-xs md:text-sm text-gray-700 leading-relaxed shadow-inner">
+                                        우리 팀은 <span className="bg-[#E8F0FE] text-[#1A73E8] px-2 py-0.5 rounded font-bold mx-1">{funcCard.name}</span> 기능을 활용해 <span className="bg-[#E6F4EA] text-[#137333] px-2 py-0.5 rounded font-bold mx-1">{sitCard.name}</span> 상황에서 발생하는 <span className="border-b-2 border-black px-4 font-mono text-[#AAA] inline-block font-bold">                 작성하기                 </span> 문제를 해결할 수 있는 프로젝트를 만든다.
+                                    </div>
+                                    <p className="text-[10px] text-[#888] mt-2 text-center">
+                                        💡 위 규칙의 빈칸을 팀원들과 토의하여 정한 뒤, 프로젝트 기획을 구체화하세요!
+                                    </p>
+                                </div>
 
-  setTimeout(() => {
-    document.getElementById('res-func-emoji').textContent = drawnFunc.emoji;
-    document.getElementById('res-func-name').textContent  = drawnFunc.name;
-    document.getElementById('res-sit-emoji').textContent  = drawnSit.emoji;
-    document.getElementById('res-sit-name').textContent   = drawnSit.name;
+                                {/* AI 프롬프트 힌트 */}
+                                <div className="p-5 bg-[#F8F9FA]">
+                                    <div className="text-[11px] text-gray-500 font-bold mb-2 uppercase tracking-wider font-mono">AI Studio System Prompt Hint</div>
+                                    <pre className="code-font text-[11px] text-[#444] leading-relaxed whitespace-pre-wrap bg-white p-4 rounded-xl border border-[#E5E7EB] block">
+                                        {makePrompt()}
+                                    </pre>
+                                </div>
 
-    const hint = makePrompt(drawnFunc, drawnSit);
-    document.getElementById('prompt-hint').innerHTML = hint;
+                            </div>
+                        )}
+                    </main>
 
-    const box = document.getElementById('result-box');
-    box.classList.remove('visible');
-    void box.offsetWidth;
-    box.classList.add('visible');
-    box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  }, 400);
-}
+                    {/* FOOTER */}
+                    <footer className="bg-black text-white px-8 py-5 border-t border-[#222] shrink-0 text-xs flex justify-between items-center z-50">
+                        <div className="flex flex-col gap-1.5">
+                            <strong className="text-sm font-bold tracking-tight">바운더리엑스 (Boundary X)</strong>
+                            <span className="text-[#999] font-normal">"미래 기술을 교실의 책상 위로"</span>
+                        </div>
+                        <div className="text-[#666] font-medium">
+                            © 2026 Boundary X Co. All rights reserved.
+                        </div>
+                    </footer>
+                </div>
+            );
+        };
 
-function makePrompt(f, s) {
-  return [
-    `<strong>${s.name}</strong>에서 사용하는 바이브램프를 만들어줘.`,
-    ``,
-    `조건:`,
-    `1. <strong>${f.name}</strong> 기능을 핵심으로 구현해줘.`,
-    `2. ${s.kw} 상황에 어울리는 색상과 밝기로 설정해줘.`,
-    `3. 마이크로비트와 네오픽셀 LED를 사용하는 MakeCode 코드로 만들어줘.`,
-    `4. 코드를 단계별로 설명해줘.`,
-  ].join('\n');
-}
-</script>
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
 </body>
 </html>
