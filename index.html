@@ -6,16 +6,17 @@
     <title>랜덤 카드 바이브코딩 프로젝트 | Boundary X</title>
     <link rel="icon" href="https://raw.githubusercontent.com/boundary-x/ai_teachable_machine/refs/heads/main/Favicon.png"/>
     
+    <!-- React & Babel -->
     <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
     <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
     <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
     
+    <!-- Tailwind CSS & FontAwesome -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <style>
         @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css');
-        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap');
         
         :root {
             --font-main: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
@@ -74,17 +75,18 @@
             { name: '라디오 통신', emoji: '📻', desc: '다른 마이크로비트 장치들과 무선 신호를 송수신하는 통신 기능' },
         ];
 
+        // 학교 관련 친숙한 상황 중심으로 카드 재배치
         const SIT_CARDS = [
-            { name: '공부방', emoji: '📚', desc: '집중이 필요한 조용한 공간' },
-            { name: '지하철', emoji: '🚇', desc: '사람이 많고 복잡한 이동 공간' },
-            { name: '운동장', emoji: '⚽', desc: '활발하게 움직이는 야외 공간' },
-            { name: '침실', emoji: '🛌', desc: '잠자리에 드는 조용한 공간' },
-            { name: '카페', emoji: '☕', desc: '음악이 흐르는 편안한 공간' },
-            { name: '도서관', emoji: '📖', desc: '조용히 책을 읽는 공간' },
-            { name: '주방', emoji: '🍳', desc: '요리하며 바쁘게 움직이는 공간' },
-            { name: '파티', emoji: '🎉', desc: '신나고 활기찬 축제 분위기' },
-            { name: '병원', emoji: '🏥', desc: '안정이 필요한 조용한 공간' },
-            { name: '야외 캠핑', emoji: '⛺', desc: '자연 속 감성적인 공간' },
+            { name: '학교 교실', emoji: '🏫', desc: '친구들과 함께 공부하고 쉬는 우리들의 주 생활 공간' },
+            { name: '학교 급식실', emoji: '🍚', desc: '맛있게 밥을 먹지만 차례를 지키고 복잡할 수 있는 공간' },
+            { name: '학교 화장실', emoji: '🧼', desc: '위생이 중요하고 혼자 이용할 때 안전이나 배려가 필요한 공간' },
+            { name: '학교 운동장', emoji: '⚽', desc: '체육 활동을 하거나 신나게 뛰어노는 넓은 야외 공간' },
+            { name: '도서관', emoji: '📖', desc: '조용히 책을 읽거나 자료를 찾는 정숙한 공간' },
+            { name: '지하철', emoji: '🚇', desc: '사람이 많고 복잡하며 안내가 중요한 대중교통 공간' },
+            { name: '침실', emoji: '🛌', desc: '하루를 마무리하고 편안하게 잠자리에 드는 조용한 공간' },
+            { name: '카페', emoji: '☕', desc: '음악이 흐르고 편안하게 대화를 나누거나 휴식하는 공간' },
+            { name: '주방', emoji: '🍳', desc: '불과 칼을 사용해 요리하며 바쁘게 움직이는 위험한 공간' },
+            { name: '야외 캠핑', emoji: '⛺', desc: '자연 속에서 텐트를 치고 밤을 보내는 감성적인 공간' },
         ];
 
         const App = () => {
@@ -149,7 +151,7 @@
 
             return (
                 <div className="flex flex-col min-h-screen bg-[#F8F9FA]">
-                    {/* HEADER - 타이틀 변경 및 고도화 */}
+                    {/* HEADER */}
                     <header className="flex justify-between items-center bg-black border-b border-[#333] px-6 py-3.5 shrink-0 z-50 shadow-md">
                         <div className="flex items-center gap-3">
                             <a href="https://boundaryx.io" target="_blank" rel="noreferrer" className="flex items-center transition-opacity hover:opacity-80">
@@ -164,7 +166,7 @@
                     {/* MAIN CONTENTS */}
                     <main className="flex-1 max-w-4xl w-full mx-auto p-6 md:p-10 flex flex-col items-center justify-center">
                         
-                        {/* 활동 단계 바 - 내용 수정 반영 */}
+                        {/* 바이브코딩 미션 활동 단계 바 */}
                         <div className="w-full max-w-3xl bg-white border border-[#E5E7EB] rounded-2xl p-5 mb-8 shadow-sm">
                             <div className="flex items-center gap-2 font-bold text-sm mb-3">
                                 <i className="fa-solid fa-route text-[#EA4335]"></i>
@@ -253,7 +255,7 @@
                             </button>
                         </div>
 
-                        {/* RESULT & CORE DESIGN RULE (프롬프트 삭제 및 레이아웃 단순화) */}
+                        {/* RESULT & CORE DESIGN RULE */}
                         {showResult && (
                             <div ref={resultRef} className="w-full bg-white border border-[#D1D5DB] rounded-2xl shadow-xl overflow-hidden animate-fade-in max-w-2xl">
                                 
@@ -300,7 +302,7 @@
         };
 
         const root = ReactDOM.createRoot(document.getElementById('root'));
-        root.render(() => <App />);
+        root.render(<App />);
     </script>
 </body>
 </html>
